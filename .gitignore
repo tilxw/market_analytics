@@ -1,0 +1,16 @@
+# Python 虚拟环境（不上传，别人用 requirements.txt 重建即可）
+.venv/
+__pycache__/
+*.pyc
+
+# 缓存的行情数据 & 生成的图（可复现，不必进版本库）
+data/
+output/
+
+# 个人规划/交接文档（私人，不公开）
+background_information/
+
+# 系统/编辑器杂物
+.DS_Store
+.vscode/
+.idea/
