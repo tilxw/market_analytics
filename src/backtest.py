@@ -99,21 +99,61 @@ def run_backtest(
     )
 
 
+def buy_and_hold_nav(prices: pd.Series) -> pd.Series:
+    """
+    ① 买入持有基准：第一天全仓买入后一直持有，净值 = 价格 / 第一天价格。
+
+    返回
+    ----
+    净值序列（第一天 = 1.0）
+    """
+    return prices/prices.iloc[0]
+
+
+def split_sample(prices: pd.Series, split_date: str):
+    """
+    ② 样本内/外划分：以 split_date 为界，把价格切成两段。
+
+    思路（用 .loc 按日期切片）：
+      in_sample  = split_date 之前（不含）的数据
+      out_sample = split_date 及之后的数据
+
+    返回
+    ----
+    (in_sample, out_sample) 两个 Series
+    """
+    # TODO(你来写): 用 prices.loc[...] 切出两段并返回
+    #   提示：in_sample 到 split_date 前一刻，out_sample 从 split_date 开始
+    in_sample = prices[prices.index < split_date]
+    out_sample = prices[prices.index >= split_date]
+    return in_sample,out_sample
+
+
+def report(name: str, nav: pd.Series) -> None:
+    """打印一份净值的体检报告（管道，已写好）。"""
+    from metrics import annualized_return, annualized_volatility, sharpe_ratio, max_drawdown
+    print(f"[{name}] 终值 {nav.iloc[-1]:.3f} | 年化 {annualized_return(nav):.2%} | "
+          f"波动 {annualized_volatility(nav):.2%} | 回撤 {max_drawdown(nav):.2%} | "
+          f"夏普 {sharpe_ratio(nav):.3f}")
+
+
 if __name__ == "__main__":
     from data_loader import load_prices
-    from metrics import annualized_return, annualized_volatility, sharpe_ratio, max_drawdown
 
     spy = load_prices()["Close"]
-    bt = run_backtest(spy)
-    nav = bt["nav"]
 
-    n_trades = int(bt["position"].diff().abs().fillna(0).sum())
-    print(f"持有比例: {bt['signal'].mean():.1%}   |   10 年交易次数: {n_trades}\n")
+    # 全期
+    print("===== 全期 2015-2024 =====")
+    report("策略  ", run_backtest(spy)["nav"])
+    report("买入持有", buy_and_hold_nav(spy))
 
-    # 把策略净值当成价格序列，直接复用冲刺2的指标 => 策略体检报告
-    print("=== 均线交叉策略 体检报告（已防未来函数 + 扣0.1%成本）===")
-    print(f"终值(1元变成): {nav.iloc[-1]:.4f}")
-    print(f"年化收益:      {annualized_return(nav):.2%}")
-    print(f"年化波动:      {annualized_volatility(nav):.2%}")
-    print(f"最大回撤:      {max_drawdown(nav):.2%}")
-    print(f"夏普比率:      {sharpe_ratio(nav):.4f}")
+    # 样本内 vs 样本外：以 2020-01-01 为界
+    in_spy, out_spy = split_sample(spy, "2020-01-01")
+
+    print("\n===== 样本内 2015-2019（用来开发/调参）=====")
+    report("策略  ", run_backtest(in_spy)["nav"])
+    report("买入持有", buy_and_hold_nav(in_spy))
+
+    print("\n===== 样本外 2020-2024（考试，只跑一次）=====")
+    report("策略  ", run_backtest(out_spy)["nav"])
+    report("买入持有", buy_and_hold_nav(out_spy))

@@ -104,6 +104,24 @@ def max_drawdown(prices: pd.Series) -> float:
     return drawdown.min()
 
 
+def drawdown_series(prices: pd.Series) -> pd.Series:
+    """
+    每日回撤序列——每一天相对“历史最高水位”跌了多少（<=0）。
+    这就是 max_drawdown 里“取 min 之前”的那一整条曲线，用来画回撤图。
+
+    思路（和 max_drawdown 的前两步一模一样，只是不取 min）：
+      1. 历史最高水位 = prices.cummax()
+      2. 返回 prices / 历史最高水位 - 1
+
+    返回
+    ----
+    每日回撤序列（在历史新高那天 = 0，其余为负）
+    """
+    # TODO(你来写): 两行，返回整条回撤曲线（别取 min）
+    peak = prices.cummax()
+    return prices/peak - 1
+
+
 def sharpe_ratio(
     prices: pd.Series,
     risk_free_rate: float = 0.0,
