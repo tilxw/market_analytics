@@ -111,9 +111,14 @@ pip install -r requirements.txt
 
 # 2. 逐步运行（首次运行会自动下载并缓存数据）/ Run each stage (data cached on first run)
 python src/data_loader.py     # 拉取+缓存 SPY OHLCV / fetch + cache, print summary
-python src/metrics.py         # 指标定义 + 合成与SPY校验 / metric defs + sanity checks
-python src/backtest.py        # 信号、回测、全周期与样本内外报告 / signal, backtest, reports
+python src/metrics.py         # 打印 SPY 绩效指标 / print SPY performance metrics
+python src/backtest.py        # 回测：全周期与样本内外报告 / backtest reports
 python src/plot_results.py    # 价格/净值/回撤 三面板图 / 3-panel comparison figure
+
+# 3. 运行单元测试 / Run unit tests
+python tests/test_metrics.py
+python tests/test_backtest.py
+# 或 / or:  pytest
 ```
 
 ## Project structure / 项目结构
@@ -126,6 +131,7 @@ market_analytics/
 │   ├── backtest.py      # 信号、防未来收益、成本、基准、切分 / signal, look-ahead-safe returns, costs, benchmark, split
 │   ├── plot_price.py    # 价格曲线 / price curve
 │   └── plot_results.py  # 策略 vs 基准对比图 / strategy vs benchmark figure
+├── tests/               # 指标与回测的单元测试 / unit tests
 ├── assets/              # README 用图 / figures used in this README
 ├── requirements.txt
 └── README.md
